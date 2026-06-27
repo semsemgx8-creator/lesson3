@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> مسابقة الدرس الثالث </title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; justify-content: center; align-items: center; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 700px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; }
+        .option { display: block; width: 100%; padding: 18px; margin: 10px 0; border: 3px solid #6c5ce7; border-radius: 12px; font-weight: bold; cursor: pointer; background: white; font-size: 1.2em; }
+        .correct { background: #00b894 !important; border-color: #00b894 !important; color: white !important; }
+        .wrong { background: #d63031 !important; border-color: #d63031 !important; color: white !important; }
+        .btn-nav { padding: 15px 30px; margin: 10px; border-radius: 10px; border: none; background: #6c5ce7; color: white; font-weight: bold; cursor: pointer; font-size: 1.1em; }
+        
+        /* تنسيق لعبة التوصيل المحدث */
+        .match-container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+        .column { width: 320px; display: flex; flex-direction: column; gap: 15px; }
+        .box { height: 65px; display: flex; align-items: center; justify-content: center; padding: 10px; border-radius: 12px; font-weight: bold; font-size: 18px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); cursor:pointer; background: white; border: 2px solid #0277bd; color: #0277bd; transition: 0.3s; }
+        .box.correct { background: #c8f7c5 !important; border: 3px solid #27ae60 !important; color: #27ae60 !important; cursor: default; }
+        .box.wrong { background: #ffd1d1 !important; border: 3px solid #e74c3c !important; color: #c0392b !important; }
+
+        #result-screen, #result-score-screen, #match-screen { display: none; position: relative; width: 100%; }
+        #certificate-bg { width: 150%; height: auto; display: block; border-radius: 10px; margin: auto; }
+        #final-name { position: absolute; top: 65%; left: 24%; transform: translate(-50%, -50%); font-size: 50px; font-weight: bold; color: #FF0000; width: 80%; text-align: center; }
+        .score-display { font-size: 45px; font-weight: bold; color: #6c5ce7; margin-bottom: 30px; }
+    
+
+/* نسخة نهائية للموبايل */
+@media (max-width:768px){
+
+body{
+    align-items:flex-start;
+    padding:8px 0;
+}
+
+.card{
+    width:98%;
+    padding:10px;
+    border-radius:12px;
+}
+
+h1{
+    font-size:1.7rem;
+    margin:8px 0;
+}
+
+#q-num{
+    font-size:1.15rem;
+    margin:4px 0;
+}
+
+#q-text{
+    font-size:1.28rem !important;
+    line-height:1.45;
+    margin:8px 0;
+}
+
+.option{
+    font-size:1.08rem;
+    padding:12px;
+    margin:5px 0;
+    line-height:1.35;
+}
+
+#exp{
+    font-size:0.95rem !important;
+    padding:8px;
+    margin:8px 0;
+}
+
+.btn-nav{
+    font-size:1.05rem;
+    padding:12px 18px;
+    margin:4px;
+    min-height:48px;
+}
+
+#name{
+    width:96% !important;
+    font-size:1.1rem !important;
+    padding:12px !important;
+}
+
+.match-container{
+    display:flex;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    gap:6px;
+}
+
+.column{
+    width:49%;
+    max-width:49%;
+}
+
+.box{min-height:72px;height:auto;font-size:16px;font-weight:bold;line-height:1.35;padding:8px;}
+
+.score-display{
+    font-size:2rem;
+}
+
+#certificate-bg{
+    width:100%;
+}
+
+#final-name{
+    font-size:24px;
+    left:50%;
+    width:70%;
+}
+}
+
+@media (max-width:480px){
+
+.card{
+    padding:8px;
+}
+
+#q-text{
+    font-size:1.18rem !important;
+}
+
+.option{
+    font-size:1rem;
+    padding:11px;
+}
+
+.btn-nav{
+    width:48%;
+}
+
+.box{font-size:16px;min-height:72px;}
+
+#final-name{
+    font-size:20px;
+}
+}
+
+</style>
+
+</head>
+<body>
+<div class="card" id="app">
+<div id="start-screen">
+<h1 style="color: #6c5ce7;">مسابقة الدرس الثالث (كلمات المسيح على الصلي )</h1>
+<input type="text" placeholder="أدخل اسمك الثلاثي" style="width: 80%; padding: 15px; margin-bottom: 20px; border: 2px solid #6c5ce7; border-radius: 10px; font-size: 1.2em;" /> <button class="btn-nav" onclick="start()">بدء المسابقة</button></div>
+<div id="quiz-screen" style="display: none;">
+<h2 id="q-num" style="color: #6c5ce7;"></h2>
+<p id="q-text" style="font-size: 1.4em; font-weight: bold;"></p>
+<div id="options"></div>
+<div id="exp" style="background: #fff3cd; padding: 12px; border-radius: 10px; display: none; margin: 15px 0; font-weight: bold; font-size: 1.1em;"></div>
+<button class="btn-nav" onclick="prev()">السابق</button> <button class="btn-nav" onclick="next()">التالي</button></div>
+<div id="match-screen">
+<h2 style="color: #6c5ce7;">سؤال 16: صل الآية بمعناها</h2>
+<div class="match-container">
+<div class="column" id="col-left">
+<div class="box" id="v1">"قَدْ أُكْمِلَ"</div>
+<div class="box" id="v2">"يَا أَبَتَاهُ، اغْفِرْ لَهُمْ"</div>
+<div class="box" id="v3">"الْيَوْمَ تَكُونُ مَعِي فِي الْفِرْدَوْسِ"</div>
+<div class="box" id="v4">"يَا امْرَأَةُ، هُوَذَا ابْنُكِ... هُوَذَا أُمُّكِ"</div>
+<div class="box" id="v5">"إِلهِي، إِلهِي، لِمَاذَا تَرَكْتَنِي؟"</div>
+<div class="box" id="v6">"أَنَا عَطْشَانُ"</div>
+<div class="box" id="v7">"فِي يَدَيْكَ أَسْتَوْدِعُ رُوحِي"</div>
+</div>
+<div class="column" id="col-right">
+<div class="box" id="m1" data-target="v1">إتمام الفداء والنصرة</div>
+<div class="box" id="m2" data-target="v2">إعلان الشفاعة والمغفرة</div>
+<div class="box" id="m3" data-target="v3">خلاص للتائب</div>
+<div class="box" id="m4" data-target="v4">رعاية واهتمام بالأخرين</div>
+<div class="box" id="m5" data-target="v5">تعبير عن عمق الألم الإنساني</div>
+<div class="box" id="m6" data-target="v6">اشتياق لخلاص النفوس واتمام النبوات</div>
+<div class="box" id="m7" data-target="v7">تسليم كامل وثقة كاملة فى الآب</div>
+</div>
+</div>
+</div>
+<div id="result-score-screen">
+<div class="score-display" id="score-text"></div>
+<button class="btn-nav" style="background: #00b894; width: 100%;" onclick="showCertificate()">عرض الشهادة</button></div>
+<div id="result-screen"><img src="c.png" id="certificate-bg" alt="شهادة" />
+<div id="final-name"></div>
+</div>
+</div>
+<p>
+<script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+        if (type === 'success') {
+            [500, 700, 1000].forEach((f, i) => {
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.value = f;
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime + (i * 0.1));
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (i * 0.1) + 0.15);
+                osc.start(audioCtx.currentTime + (i * 0.1)); osc.stop(audioCtx.currentTime + (i * 0.1) + 0.15);
+            });
+        } else {
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = 'sawtooth'; osc.frequency.value = 150;
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+    }
+
+    const quizData = [
+        { q: "كم عدد كلمات السيد المسيح على الصليب؟", a: ["5", "6", "7", "8"], c: 2, e: "قال السيد المسيح سبع كلمات." },
+        { q: "لمن أعطى الرب يسوع الفردوس وهو على الصليب؟", a: ["العذراء", "اللص اليمين", "يوحنا", "صالبيه"], c: 1, e: "وعد اللص اليمين بالفردوس." },
+        { q: "ما معنى لقب 'ثيؤطوكوس'؟", a: ["خادمة الرب", "والدة الإله", "المتشفعة", "أم النور"], c: 1, e: "ثيؤطوكوس تعني والدة الإله." },
+        { q: "من القديس الذي طعن جنب السيد المسيح؟", a: ["لونجينوس", "أريانوس", "شاول", "بولس"], c: 0, e: "الجندي لونجينوس." },
+        { q: "ما المقصود بالضعف التدبيري؟", a: ["انفصال اللاهوت", "معاناة إنسانية", "تعب", "خوف"], c: 1, e: "تعبير عن عمق معاناته الإنسانية." },
+        { q: "صرخ يسوع بصوت عظيم ، هذا يدل على ....؟", a: ["ألم", "تعب", "قوة لاهوته", "خوف"], c: 2, e: "لإعلان قوة لاهوته." },
+        { q: "ما معنى 'قد أكمل'؟", a: ["تعبت", "نصرة الخلاص", "نهاية الوقت", "مغادرة"], c: 1, e: "هتاف النصرة بإتمام الفداء." },
+        { q: "أين وضع الرب يسوع روحه عند الموت؟", a: ["في القبر", "في يد الآب", "في الجحيم", "في السماء"], c: 1, e: "قال: يا أبتاه في يديك أستودع روحي." },
+        { q: "من الوالي الذي آمن بالسيد المسيح؟", a: ["لونجينوس", "أريانوس", "بولس", "مرقس"], c: 1, e: "أريانوس والي أنصنا." },
+        { q: "ماذا فعل المسيح بعد أن سلم الروح؟", a: ["صعد للسماء", "نزل للجحيم", "قام", "دخل القبر"], c: 1, e: "نزل للجحيم يكرز للأرواح." },
+        { q: "هل لاهوته فارق ناسوته؟", a: ["نعم", "لا", "أحياناً", "احتمال"], c: 1, e: "لاهوته لم يفارق ناسوته لحظة." },
+        { q: "اعترف اللص اليمين بالمسيح كـ .....؟", a: ["رباً وملكاً", "إنساناً", "نبياً", "كاهناً"], c: 0, e: "اعترف به رباً وملكاً." },
+        { q: "ماذا قال الرب لصالبيه؟", a: ["اغفر لهم", "سأنتقم", "اذكروني", "لا تعودوا"], c: 0, e: "يا أبتاه اغفر لهم لأنهم لا يعلمون." },
+        { q: "من استلم العذراء مريم بعد الصلب؟", a: ["بطرس", "يوحنا", "يعقوب", "لوقا"], c: 1, e: "يوحنا الحبيب." },
+        { q: "ما هدف عطش المسيح؟", a: ["ماء", "خلاص البشرية", "تنبيه", "تعب"], c: 1, e: "عطش لخلاص النفوس." }
+    ];
+
+    let cur = 0, score = 0, answered = false, playerName = "";
+
+    function start() { playerName = document.getElementById('name').value; if(playerName.length > 2) { document.getElementById('start-screen').style.display='none'; document.getElementById('quiz-screen').style.display='block'; show(); } else { alert("من فضلك أدخل الاسم"); } }
+    
+    function show() {
+        answered = false; let q = quizData[cur];
+        document.getElementById('q-num').innerText = `سؤال ${cur+1}/16`;
+        document.getElementById('q-text').innerText = q.q;
+        document.getElementById('exp').style.display = 'none';
+        let optDiv = document.getElementById('options'); optDiv.innerHTML = '';
+        q.a.forEach((txt, i) => {
+            let btn = document.createElement('button'); btn.className = 'option'; btn.innerText = txt;
+            btn.onclick = () => { if(answered) return; answered = true; if(i === q.c) { btn.classList.add('correct'); score++; playSound('success'); } else { btn.classList.add('wrong'); document.querySelectorAll('.option')[q.c].classList.add('correct'); playSound('error'); } document.getElementById('exp').innerText = q.e; document.getElementById('exp').style.display = 'block'; };
+            optDiv.appendChild(btn);
+        });
+    }
+
+    function next() {
+        if(cur < 14) { cur++; show(); } 
+        else { 
+            document.getElementById('quiz-screen').style.display = 'none'; 
+            document.getElementById('match-screen').style.display = 'block';
+            // تنفيذ العشوائية عند ظهور شاشة التوصيل
+            const leftCol = document.getElementById('col-left');
+            const boxes = Array.from(leftCol.children);
+            boxes.sort(() => Math.random() - 0.5);
+            boxes.forEach(box => leftCol.appendChild(box));
+        }
+    }
+
+    
+
+const answers = {
+    v1:'m1',
+    v2:'m2',
+    v3:'m3',
+    v4:'m4',
+    v5:'m5',
+    v6:'m6',
+    v7:'m7'
+};
+
+let selectedVerse = null;
+
+document.querySelectorAll('#col-left .box').forEach(box=>{
+    box.addEventListener('click',()=>{
+
+        if(box.classList.contains('correct')) return;
+
+        document.querySelectorAll('#col-left .box').forEach(b=>{
+            if(!b.classList.contains('correct')){
+                b.style.background='white';
+                b.style.color='#0277bd';
+            }
+        });
+
+        selectedVerse = box;
+        box.style.background='#0277bd';
+        box.style.color='white';
+    });
+});
+
+document.querySelectorAll('#col-right .box').forEach(box=>{
+
+    box.addEventListener('click',()=>{
+
+        if(!selectedVerse) return;
+
+        if(answers[selectedVerse.id] === box.id){
+
+            selectedVerse.classList.add('correct');
+            box.classList.add('correct');
+
+            playSound('success');
+
+            selectedVerse = null;
+
+            if(document.querySelectorAll('.column .correct').length === 14){
+                setTimeout(finishQuiz,1000);
+            }
+
+        }else{
+
+            box.classList.add('wrong');
+            playSound('error');
+
+            setTimeout(()=>{
+                box.classList.remove('wrong');
+            },500);
+        }
+    });
+
+});
+
+function finishQuiz() {
+
+
+    document.getElementById('match-screen').style.display = 'none';
+    document.getElementById('result-score-screen').style.display = 'block';
+    
+    // إضافة الدرجة التلقائية للسؤال الـ 16 (التوصيل)
+    // إذا كنت تريد منح الدرجة فقط إذا حل اللعبة بالكامل:
+    score = score + 1; 
+
+    document.getElementById('score-text').innerText = "لقد حصلت على: " + score + " من 16";
+        const fd = new FormData(); fd.append("name", playerName); fd.append("score", score + " من 16");
+        fetch("https://formspree.io/f/xlgkqrvy", { method: "POST", body: fd });
+    }
+
+    function showCertificate() { document.getElementById('result-score-screen').style.display = 'none'; document.getElementById('result-screen').style.display = 'block'; document.getElementById('final-name').innerText = playerName; }
+    function prev() { if(cur > 0) { cur--; show(); } }
+</script>
+</p>
+</body>
+</html>
